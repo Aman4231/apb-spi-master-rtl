@@ -1,6 +1,6 @@
 # APB SPI master | Verilog RTL
 
-Project maintained by [Aman Kumar](https://github.com/Aman4231).
+[Aman Kumar](https://github.com/Aman4231) · RTL design and verification
 
 The [top-level module](TOP_SPI_Block.v) connects the APB register interface to a programmable SPI master. The design supports four clock modes and both bit orders.
 
@@ -11,21 +11,12 @@ The [top-level module](TOP_SPI_Block.v) connects the APB register interface to a
 | [Slave-select generator](Slave_Select_Generator.v) | Transfer timing and chip select |
 | [SPI shifter](SPI_Shifter.v) | Serial transmit and receive data paths |
 
-## Simulation
+## Testbenches
 
-From the repository root, with ModelSim on your path, run
+The four block-level testbenches exercise the APB slave, baud-rate generator, slave-select generator and shifter. The [integration testbench](SPI_Top_Block_tb.v) connects the blocks through the SPI master wrapper.
 
-```sh
-vsim -c -do run.do
-```
+[Companion SystemVerilog UVM environment](https://github.com/Aman4231/apb-spi-master-uvm)
 
-The [script](run.do) runs four block-level benches followed by the [integrated testbench](SPI_Top_Block_tb.v). All five reached `$finish` with zero errors or warnings in ModelSim 2020.1. These are smoke tests. Check the waveforms for functional behavior.
+## Integration note
 
-This version corrects wrapper port names and the address, data and clock-divisor widths. See the [design notes](README.original.md) and [companion UVM repository](https://github.com/Aman4231/apb-spi-master-uvm).
-
-
-## Protocol checks
-
-The [companion UVM regression](https://github.com/Aman4231/apb-spi-master-uvm/blob/main/RESULTS.md) checks 40 full-duplex transfers across all four modes and both bit orders. The shifter preloads MOSI for CPHA zero and launches subsequent bits opposite the sampling edge. Successful data-register writes trigger transfers independently of the byte value. The receive flag tracks completion, including a zero byte.
-
-The five ModelSim benches exercise module loading and simulation. The UVM checks cover the transfer path at a single baud setting. Separate status, interrupt, low-power and error-path tests are still needed.
+This repository preserves the original HDL. The top-level testbench uses unsuffixed port names, while the SPI wrapper declares several ports with `_i` or `_o` suffixes. The wrapper also declares a scalar address where the APB interface expects three bits. These connections need to be reconciled before running the integrated simulation.
